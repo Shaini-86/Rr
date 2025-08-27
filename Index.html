@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Building Material Inventory Management System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        #addMaterialBtn {
+            background-color: rgb(76, 175, 80);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+        }
+        #error-message {
+            color: red;
+            margin-top: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        table, th, td {
+            border: 1px solid black;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+        }
+        input, select {
+            margin-top: 5px;
+            padding: 5px;
+            width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <h3>Building Material Inventory</h3>
+    <form id="materialForm">
+        <label for="materialName">Material Name:</label>
+        <input type="text" id="materialName" placeholder="Enter material name">
+
+        <label for="category">Material Category:</label>
+        <select id="category">
+            <option value="" disabled selected>Select a category</option>
+            <option value="Cement">Cement</option>
+            <option value="Steel">Steel</option>
+            <option value="Wood">Wood</option>
+        </select>
+
+        <label for="quantity">Quantity:</label>
+        <input type="number" id="quantity" placeholder="Enter quantity">
+
+        <label for="supplierName">Supplier Name:</label>
+        <input type="text" id="supplierName" placeholder="Enter supplier name">
+
+        <label for="costPerUnit">Cost Per Unit:</label>
+        <input type="number" id="costPerUnit" placeholder="Enter cost per unit">
+
+        <button type="button" id="addMaterialBtn">Submit Material</button>
+    </form>
+
+    <div id="error-message"></div>
+
+    <table id="materialTable">
+        <thead>
+            <tr>
+                <th>Material Name</th>
+                <th>Category</th>
+                <th>Quantity</th>
+                <th>Supplier Name</th>
+                <th>Cost Per Unit</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <p>Total Products: <span id="totalProducts">0</span></p>
+    <p>Most Expensive: <span id="mostExpensive">None</span></p>
+
+    <script>
+        document.getElementById('addMaterialBtn').addEventListener('click', function() {
+            const materialName = document.getElementById('materialName').value.trim();
+            const category = document.getElementById('category').value;
+            const quantity = document.getElementById('quantity').value.trim();
+            const supplierName = document.getElementById('supplierName').value.trim();
+            const costPerUnit = document.getElementById('costPerUnit').value.trim();
+            const errorMessage = document.getElementById('error-message');
+
+            // Validate all fields are filled
+            if (!materialName || !category || !quantity || !supplierName || !costPerUnit) {
+                errorMessage.textContent = 'Please fill out all fields!';
+                return;
+            }
+
+            // Clear error message
+            errorMessage.textContent = '';
+
+            // Add material to table
+            const tbody = document.querySelector('#materialTable tbody');
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${materialName}</td>
+                <td>${category}</td>
+                <td>${quantity}</td>
+                <td>${supplierName}</td>
+                <td>${costPerUnit}</td>
+            `;
+            tbody.appendChild(row);
+
+            // Update total products
+            const totalProducts = document.getElementById('totalProducts');
+            let total = parseInt(totalProducts.textContent);
+            totalProducts.textContent = total + 1;
+
+            // Update most expensive
+            const mostExpensive = document.getElementById('mostExpensive');
+            const currentMostExpensive = mostExpensive.textContent === 'None' ? { name: '', cost: 0 } : 
+                { name: mostExpensive.textContent, cost: parseFloat(mostExpensive.dataset.cost || 0) };
+            const newCost = parseFloat(costPerUnit);
+            if (newCost > currentMostExpensive.cost) {
+                mostExpensive.textContent = materialName;
+                mostExpensive.dataset.cost = newCost;
+            }
+
+            // Clear form fields
+            document.getElementById('materialName').value = '';
+            document.getElementById('category').value = '';
+            document.getElementById('quantity').value = '';
+            document.getElementById('supplierName').value = '';
+            document.getElementById('costPerUnit').value = '';
+        });
+    </script>
+</body>
+</html>
